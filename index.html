@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4">
+  <title>Carbon Credit Inventory | Grow Indigo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">GI</span>
+        <span><strong>Grow Indigo</strong><small>Climate Finance</small></span>
+      </a>
+      <nav class="view-switch" aria-label="Demo views">
+        <button type="button" data-view="buyer" aria-current="page">Buyer view</button>
+        <button type="button" data-view="team">Team view</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="demo-note"><span class="demo-dot" aria-hidden="true"></span>Prototype · Sample inventory, pricing and transactions</div>
+    <section class="project" aria-labelledby="page-title">
+      <div>
+        <p class="project-name">PROJECT AADI</p>
+        <h1 id="page-title">Carbon credit inventory</h1>
+        <p class="project-meta">Punjab and Haryana, India <span aria-hidden="true">·</span> Improved agricultural land management</p>
+      </div>
+      <a class="registry-link" href="https://registry.verra.org/verra/public/program/VCS/projects/2590" target="_blank" rel="noopener">Verra VCS 2590 <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="metrics" aria-label="Available credits" aria-live="polite">
+      <article class="metric metric-total"><p>Total available</p><div><strong id="total">5,000</strong> <span>VCUs</span></div><small>Across all available batches</small></article>
+      <article class="metric"><p><span class="type-dot removal"></span>Removal available</p><div><strong id="removal">3,000</strong> <span>VCUs</span></div><small>Carbon stored in soil</small></article>
+      <article class="metric"><p><span class="type-dot reduction"></span>Reduction available</p><div><strong id="reduction">2,000</strong> <span>VCUs</span></div><small>Greenhouse gas emissions reduced</small></article>
+    </section>
+
+    <section id="buyer-view" class="panel" aria-labelledby="batches-title">
+      <div class="panel-heading">
+        <div><h2 id="batches-title">Credit batches</h2><p>Browse by credit type, vintage, or sample batch ID.</p></div>
+        <button class="primary" id="request-button" type="button">Request credits</button>
+      </div>
+      <div class="filters">
+        <label class="search-label">Search batches<input type="search" id="batch-search" placeholder="e.g. AADI-RM-21"></label>
+        <label>Credit type<select id="type-filter"><option value="">All types</option><option>Removal</option><option>Reduction</option></select></label>
+        <label>Vintage<select id="vintage-filter"><option value="">All vintages</option></select></label>
+      </div>
+      <div class="table-scroll" role="region" aria-label="Credit batches" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Batch ID</th><th scope="col">Credit type</th><th scope="col">Vintage</th><th scope="col">Country</th><th scope="col" class="numeric">Available VCUs</th></tr></thead>
+          <tbody id="batch-rows"></tbody>
+        </table>
+      </div>
+      <div class="panel-footer" id="batch-count" aria-live="polite"></div>
+    </section>
+
+    <div id="team-view" hidden>
+      <section class="panel" aria-labelledby="activity-title">
+        <div class="panel-heading">
+          <div><h2 id="activity-title">Sales ledger</h2><p>Review sales and record a sample transaction to update the buyer balance.</p></div>
+          <button class="primary" id="sale-button" type="button">Record demo sale</button>
+        </div>
+        <div class="table-scroll" role="region" aria-label="Sales ledger" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Buyer</th><th scope="col">Batch ID</th><th scope="col">Credit type</th><th scope="col">Date</th><th scope="col" class="numeric">VCUs</th><th scope="col" class="numeric">Price / VCU</th></tr></thead>
+            <tbody id="sale-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel requests" aria-labelledby="requests-title">
+        <div class="panel-heading"><div><h2 id="requests-title">Purchase requests</h2><p>Requests are visible here as soon as they’re submitted in the buyer view.</p></div></div>
+        <div class="table-scroll" role="region" aria-label="Purchase requests" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Buyer</th><th scope="col">Batch ID</th><th scope="col">Date</th><th scope="col" class="numeric">Requested VCUs</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody id="request-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="team-footer"><span>Demo view switch · Production access will require sign-in and permissions.</span><button class="text-button" id="reset-button" type="button">Reset demo data</button></div>
+    </div>
+    <p class="footer-note">One Verified Carbon Unit (VCU) represents one tonne of CO₂ equivalent reduced or removed.</p>
+    <div id="notice" role="status" hidden></div>
+  </main>
+
+  <dialog id="transaction-dialog" aria-labelledby="dialog-title">
+    <form id="transaction-form">
+      <div class="dialog-header">
+        <h2 id="dialog-title"></h2>
+        <button class="close" id="close-dialog" type="button" aria-label="Close">×</button>
+      </div>
+      <p id="dialog-description"></p>
+      <label>Buyer / organization<input name="buyer" required maxlength="80" autocomplete="organization"></label>
+      <label>Credit batch<select name="batch" required></select></label>
+      <label>Quantity (VCUs)<input name="quantity" type="number" min="1" step="1" required aria-describedby="stock-hint"></label>
+      <small id="stock-hint"></small>
+      <label id="price-field">Price per VCU (USD)<input name="price" type="number" min="0.01" max="1000000" step="0.01"></label>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="secondary" id="cancel-dialog" type="button">Cancel</button><button class="primary" id="submit-transaction" type="submit"></button></div>
+    </form>
+  </dialog>
+</body>
+</html>
